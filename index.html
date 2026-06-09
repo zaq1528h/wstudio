@@ -12,7 +12,7 @@
 <script>
 if ('serviceWorker' in navigator) {
   const swCode = `
-    const CACHE_NAME = 'wstudio-v3';
+    const CACHE_NAME = 'wstudio-v5';
     const ASSETS = ['index.html', 'https://cdn.jsdelivr.net/npm/chart.js'];
     self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE_NAME).then(c => c.addAll(ASSETS))); });
     self.addEventListener('fetch', e => { e.respondWith(caches.match(e.request).then(r => r || fetch(e.request))); });
@@ -260,10 +260,17 @@ opacity:.6;
 
 .section{
 margin-bottom:20px;
+background: #faf7f5;
+padding: 12px;
+border-radius: 16px;
 }
 
 .section h4{
 margin-bottom:10px;
+color: var(--dark);
+font-size: 15px;
+border-left: 3px solid var(--main);
+padding-left: 8px;
 }
 
 .section input,
@@ -273,6 +280,7 @@ padding:12px;
 border-radius:12px;
 border:1px solid #ddd;
 background: white;
+font-size: 14px;
 }
 
 .service-grid{
@@ -285,16 +293,19 @@ gap:10px;
 border:none;
 padding:12px;
 border-radius:14px;
-background:#f5f1ed;
+background:#fff;
+border: 1px solid #ece4dc;
 color: var(--dark);
 cursor: pointer;
 font-weight: 500;
 text-align: center;
+font-size: 13px;
 }
 
 .service-grid button.selected-btn{
 background: var(--main);
 color: white;
+border-color: var(--main);
 }
 
 .sticky-total{
@@ -307,6 +318,7 @@ justify-content:space-between;
 align-items:center;
 border-top:1px solid #eee;
 margin-top: 20px;
+z-index: 10;
 }
 
 .sticky-total button{
@@ -451,9 +463,30 @@ display: flex;
 align-items: center;
 gap: 8px;
 cursor: pointer;
-padding: 5px 0;
+padding: 8px 12px;
+background: white;
+border-radius: 10px;
+margin-bottom: 6px;
+border: 1px solid #ece4dc;
+font-size: 14px;
 }
 .addon-label input {
+width: auto;
+}
+
+.radio-label {
+display: flex;
+align-items: center;
+gap: 8px;
+cursor: pointer;
+padding: 8px 12px;
+background: white;
+border-radius: 10px;
+margin-bottom: 6px;
+border: 1px solid #ece4dc;
+font-size: 14px;
+}
+.radio-label input {
 width: auto;
 }
 
@@ -503,8 +536,14 @@ background: #c96c6c;
 display: flex;
 justify-content: space-between;
 align-items: center;
-padding: 10px 0;
+padding: 12px 0;
 border-bottom: 1px solid #eee;
+gap: 10px;
+}
+.setting-row span {
+flex: 1;
+word-break: break-all;
+font-size: 14px;
 }
 .setting-row button {
 background: none;
@@ -512,16 +551,36 @@ border: none;
 color: #c96c6c;
 cursor: pointer;
 font-size: 14px;
+flex-shrink: 0;
 }
+
+/* 💡 修正：表單改為垂直彈性堆疊，防止手機寬度不夠時被擠出右邊螢幕 */
 .inline-form {
 display: flex;
-gap: 8px;
+flex-direction: column;
+gap: 10px;
 margin-top: 10px;
+width: 100%;
 }
 .inline-form input, .inline-form select {
-padding: 8px;
-border-radius: 8px;
+width: 100% !important;
+padding: 12px;
+border-radius: 12px;
 border: 1px solid #ddd;
+box-sizing: border-box;
+}
+.inline-form .form-row {
+display: flex;
+gap: 10px;
+width: 100%;
+}
+.inline-form .form-row input {
+flex: 1;
+}
+.inline-form .setting-btn {
+width: 100%;
+padding: 12px;
+text-align: center;
 }
 </style>
 </head>
@@ -587,7 +646,7 @@ w.studio
     </div>
 
     <div class="card">
-        <h3>收支分析</h3>
+        <h3>收支 analysis</h3>
         <canvas id="incomeExpenseChart"></canvas>
     </div>
 
@@ -620,31 +679,33 @@ w.studio
     <div class="card">
         <h3>自訂服務項目管理</h3>
         <div class="inline-form">
-            <select id="newServiceType" style="flex: 1;">
+            <select id="newServiceType">
                 <option value="美甲基礎服務">美甲基礎服務</option>
                 <option value="美睫服務">美睫服務</option>
                 <option value="霧眉服務">霧眉服務</option>
             </select>
-            <input type="text" id="newServiceName" placeholder="服務名稱" style="flex: 2;">
-            <input type="number" id="newServicePrice" placeholder="金額" style="flex: 1;">
-            <button class="setting-btn" onclick="addCustomService()">新增</button>
+            <div class="form-row">
+                <input type="text" id="newServiceName" placeholder="服務名稱">
+                <input type="number" id="newServicePrice" placeholder="金額" style="max-width: 100px;">
+            </div>
+            <button class="setting-btn" onclick="addCustomService()">✨ 新增服務項目</button>
         </div>
-        <div id="customServiceList" style="margin-top: 15px; max-height: 200px; overflow-y: auto;"></div>
+        <div id="customServiceList" style="margin-top: 15px; max-height: 250px; overflow-y: auto;"></div>
     </div>
 
     <div class="card">
         <h3>自訂支出細項管理</h3>
         <div class="inline-form">
-            <select id="newExpenseCat" style="flex: 1;">
+            <select id="newExpenseCat">
                 <option value="進貨">進貨</option>
                 <option value="設備">設備</option>
                 <option value="工作室營運">工作室營運</option>
                 <option value="行銷與雜支">行銷與雜支</option>
             </select>
-            <input type="text" id="newExpenseItemName" placeholder="細項名稱" style="flex: 2;">
-            <button class="setting-btn" onclick="addCustomExpenseItem()">新增</button>
+            <input type="text" id="newExpenseItemName" placeholder="細項名稱 (如: 消毒酒精)">
+            <button class="setting-btn" onclick="addCustomExpenseItem()">📦 新增支出細項</button>
         </div>
-        <div id="customExpenseList" style="margin-top: 15px; max-height: 200px; overflow-y: auto;"></div>
+        <div id="customExpenseList" style="margin-top: 15px; max-height: 250px; overflow-y: auto;"></div>
     </div>
 
     <div class="card">
@@ -694,35 +755,76 @@ w.studio
         </div>
 
         <div class="section">
-            <h4>美甲基礎服務</h4>
+            <h4>主服務項目選單</h4>
+            <div style="font-size:12px; font-weight:600; margin: 5px 0; opacity:0.7;">[ 美甲基礎服務 ]</div>
             <div class="service-grid" id="grid-nail"></div>
-        </div>
-
-        <div class="section">
-            <h4>美睫服務</h4>
+            <div style="font-size:12px; font-weight:600; margin: 10px 0 5px; opacity:0.7;">[ 美睫服務 ]</div>
             <div class="service-grid" id="grid-lashes"></div>
-        </div>
-
-        <div class="section">
-            <h4>霧眉服務</h4>
+            <div style="font-size:12px; font-weight:600; margin: 10px 0 5px; opacity:0.7;">[ 霧眉服務 ]</div>
             <div class="service-grid" id="grid-brows"></div>
         </div>
 
         <div class="section">
-            <h4>加價項目</h4>
+            <h4>美甲加價項目區 (可複選)</h4>
             <label class="addon-label">
-                <input type="checkbox" value="100" class="addon"> 補甲 +100
+                <input type="checkbox" value="100" class="nail-addon" onchange="calculateTotal()"> 補甲 +$100
+            </label>
+            <div class="inline-form" style="margin-top:5px;">
+                <input id="nailAddonOtherAmount" type="number" placeholder="其他美甲加價金額" oninput="calculateTotal()">
+            </div>
+        </div>
+
+        <div class="section">
+            <h4>卸甲續作區 (單選)</h4>
+            <label class="radio-label">
+                <input type="radio" name="nailRemove" value="0" checked onchange="calculateTotal()"> 不需卸甲續作 $0
+            </label>
+            <label class="radio-label">
+                <input type="radio" name="nailRemove" value="200" onchange="calculateTotal()"> 本店卸甲 +$200
+            </label>
+            <label class="radio-label">
+                <input type="radio" name="nailRemove" value="300" onchange="calculateTotal()"> 他店卸甲 +$300
             </label>
         </div>
 
         <div class="section">
-            <h4>折扣</h4>
-            <select id="discountPercent">
-                <option value="1">無折扣</option>
+            <h4>其他加價項目區 (可複選)</h4>
+            <label class="addon-label">
+                <input type="checkbox" value="1000" class="other-addon" onchange="calculateTotal()"> 改眉 +$1000
+            </label>
+            <label class="addon-label">
+                <input type="checkbox" value="200" class="other-addon" onchange="calculateTotal()"> 本店卸睫 +$200
+            </label>
+            <label class="addon-label">
+                <input type="checkbox" value="300" class="other-addon" onchange="calculateTotal()"> 他店卸睫 +$300
+            </label>
+            <div class="inline-form" style="margin-top:5px;">
+                <input id="otherAddonOtherAmount" type="number" placeholder="其他加價項目金額" oninput="calculateTotal()">
+            </div>
+        </div>
+
+        <div class="section">
+            <h4>行銷與折扣區 (折數選單)</h4>
+            <select id="discountPercent" onchange="calculateTotal()">
+                <option value="1">無折數折扣</option>
                 <option value="0.95">95折</option>
                 <option value="0.9">9折</option>
                 <option value="0.85">85折</option>
             </select>
+
+            <h4 style="margin-top:15px;">扣除固定金額</h4>
+            <select id="discountMinusAmount" onchange="calculateTotal()">
+                <option value="0">不扣除固定金額</option>
+                <option value="10">折抵 10 元</option>
+                <option value="20">折抵 20 元</option>
+                <option value="30">折抵 30 元</option>
+                <option value="40">折抵 40 元</option>
+                <option value="50">折抵 50 元</option>
+                <option value="100">折抵 100 元</option>
+            </select>
+            <div class="inline-form" style="margin-top:5px;">
+                <input id="discountCustomMinus" type="number" placeholder="其他自訂折抵金額" oninput="calculateTotal()">
+            </div>
         </div>
 
         <div class="sticky-total">
@@ -862,8 +964,9 @@ function renderRecords(){
         row.className="record-item";
         row.innerHTML=`
             <div>
-                ${item.type} ｜ ${item.service || item.item || ''} <br>
-                <small style="color:gray;">NT$${item.amount}</small>
+                <strong>${item.service || ''}</strong> (${item.type})<br>
+                <small style="color:gray;">客名:${item.customer || '未填'} | 付款:${item.payment} | 狀態:${item.paid}</small><br>
+                <span style="font-weight:600; color:var(--dark);">NT$${item.amount}</span>
             </div>
             <button class="delete-btn" onclick="deleteRecord('${item.id}')">🗑️</button>
         `;
@@ -919,22 +1022,49 @@ function selectService(name, price, btnElement){
 }
 
 function calculateTotal(){
-    let total=currentPrice;
-    document.querySelectorAll('.addon').forEach(item=>{ if(item.checked){ total+=Number(item.value); } });
-    let percent= Number(document.getElementById('discountPercent').value);
-    total= Math.round(total*percent);
-    document.getElementById('totalPrice').innerText=total;
-}
+    let subtotal = currentPrice; 
 
-document.addEventListener('change', (e) => {
-    if(e.target.classList.contains('addon') || e.target.id === 'discountPercent') { calculateTotal(); }
-});
+    document.querySelectorAll('.nail-addon').forEach(item => { if(item.checked){ subtotal += Number(item.value); } });
+    subtotal += Number(document.getElementById('nailAddonOtherAmount').value || 0);
+
+    const nailRemoveVal = Number(document.querySelector('input[name="nailRemove"]:checked')?.value || 0);
+    subtotal += nailRemoveVal;
+
+    document.querySelectorAll('.other-addon').forEach(item => { if(item.checked){ subtotal += Number(item.value); } });
+    subtotal += Number(document.getElementById('otherAddonOtherAmount').value || 0);
+
+    let pct = Number(document.getElementById('discountPercent').value);
+    let total = Math.round(subtotal * pct);
+
+    total -= Number(document.getElementById('discountMinusAmount').value);
+    total -= Number(document.getElementById('discountCustomMinus').value || 0);
+
+    if(total < 0) total = 0; 
+    document.getElementById('totalPrice').innerText = total;
+}
 
 function saveIncome(){
     const total= Number(document.getElementById('totalPrice').innerText);
-    if(total<=0 || !currentService){ alert('請選擇服務'); return; }
+    let finalService = currentService || "加價項目/其他服務";
+
+    let details = [];
+    document.querySelectorAll('.nail-addon:checked').forEach(e => details.push("補甲"));
+    if(Number(document.getElementById('nailAddonOtherAmount').value) > 0) details.push("美甲自訂加價");
+    
+    const nailRemoveVal = Number(document.querySelector('input[name="nailRemove"]:checked')?.value || 0);
+    if(nailRemoveVal === 200) details.push("本店卸續");
+    if(nailRemoveVal === 300) details.push("他店卸續");
+
+    if(document.querySelectorAll('.other-addon:checked').length > 0 || Number(document.getElementById('otherAddonOtherAmount').value) > 0) {
+        details.push("其他加價");
+    }
+
+    if(details.length > 0) {
+        finalService += ` (${details.join('+')})`;
+    }
+
     records.push({
-        id:Date.now().toString(), date:formatDate(selectedDate), type:'收入', service:currentService,
+        id:Date.now().toString(), date:formatDate(selectedDate), type:'收入', service:finalService,
         customer: document.getElementById('customerName').value, payment: document.getElementById('paymentMethod').value,
         paid: document.getElementById('paidStatus').value, amount:total
     });
@@ -944,10 +1074,20 @@ function saveIncome(){
 function resetIncomeForm(){
     currentPrice = 0; currentService = '';
     document.getElementById('customerName').value = '';
+    document.getElementById('nailAddonOtherAmount').value = '';
+    document.getElementById('otherAddonOtherAmount').value = '';
+    document.getElementById('discountCustomMinus').value = '';
     document.getElementById('paymentMethod').selectedIndex = 0;
     document.getElementById('paidStatus').selectedIndex = 0;
     document.getElementById('discountPercent').selectedIndex = 0;
-    document.querySelectorAll('.addon').forEach(item => item.checked = false);
+    document.getElementById('discountMinusAmount').selectedIndex = 0;
+    
+    document.querySelectorAll('.nail-addon').forEach(item => item.checked = false);
+    document.querySelectorAll('.other-addon').forEach(item => item.checked = false);
+    
+    const defaultRadio = document.querySelector('input[name="nailRemove"][value="0"]');
+    if(defaultRadio) defaultRadio.checked = true;
+
     document.querySelectorAll('.service-grid button').forEach(btn => btn.classList.remove('selected-btn'));
     document.getElementById('totalPrice').innerText = 0;
 }
